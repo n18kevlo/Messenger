@@ -1,0 +1,71 @@
+DROP DATABASE IF EXISTS messenger;
+DROP DATABASE IF EXISTS messenger_test;
+
+CREATE DATABASE messenger;
+CREATE DATABASE messenger_test;
+
+USE messenger;
+
+CREATE TABLE users (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(30) NOT NULL UNIQUE,
+    password VARCHAR(100) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_username CHECK (CHAR_LENGTH(username) >= 3)
+);
+
+CREATE TABLE rooms (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(30) NOT NULL UNIQUE,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_name CHECK (CHAR_LENGTH(name) >= 2)
+);
+
+CREATE TABLE messages (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    sender_id INT NOT NULL,
+    room_id INT NULL,
+    receiver_id INT NULL,
+    text VARCHAR(500) NOT NULL,
+    sent_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE CASCADE,
+    FOREIGN KEY (receiver_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT chk_ids CHECK ((room_id IS NULL) <> (receiver_id IS NULL)),
+    CONSTRAINT chk_text CHECK (CHAR_LENGTH(text) >= 1)
+);
+
+INSERT INTO rooms (name) VALUES ('general');
+
+USE messenger_test;
+
+CREATE TABLE users (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(30) NOT NULL UNIQUE,
+    password VARCHAR(100) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_username CHECK (CHAR_LENGTH(username) >= 3)
+);
+
+CREATE TABLE rooms (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(30) NOT NULL UNIQUE,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_name CHECK (CHAR_LENGTH(name) >= 2)
+);
+
+CREATE TABLE messages (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    sender_id INT NOT NULL,
+    room_id INT NULL,
+    receiver_id INT NULL,
+    text VARCHAR(500) NOT NULL,
+    sent_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE CASCADE,
+    FOREIGN KEY (receiver_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT chk_ids CHECK ((room_id IS NULL) <> (receiver_id IS NULL)),
+    CONSTRAINT chk_text CHECK (CHAR_LENGTH(text) >= 1)
+);
+
+INSERT INTO rooms (name) VALUES ('general');
