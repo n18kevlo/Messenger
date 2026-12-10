@@ -64,6 +64,7 @@ public class ClientHandler implements Runnable,Recipient{
                         case "USERS": handleUsers(cmd); break;
                         case "JOIN": handleJoin(cmd); break;
                         case "ROOMS": handleRooms(cmd); break;
+                        case "W": handleWhisper(cmd); break;
                         case "QUIT":
                             handleQuit(cmd);
                             return;
@@ -225,6 +226,33 @@ public class ClientHandler implements Runnable,Recipient{
             }
         }
         send(result);
+    }
+    private void handleWhisper(Command c) throws SQLException {
+        String targetUsername=c.getArg(0);
+        String text=c.getArg(1);
+
+        if(targetUsername.equals(user.getUsername())){
+            send("ERROR You cannot message yourself");
+            return;
+        }
+
+        User target=users.findByUsername(targetUsername);
+        if(target==null){
+            send("ERROR User "+targetUsername+" not found");
+            return;
+        }
+
+        if(!chat.isOnline(targetUsername)){
+            send("ERROR User "+targetUsername+" is not online");
+            return;
+        }
+        if(text.length()>500){
+            send("ERROR Message is too long (max 500 characters)");
+            return;
+        }
+        Message saved=messages.savePrivateMessage(user.getId(),target.getId(),text);
+        chat.sendPrivate(targetUsername,"PRIVATE "+saved.format());
+        send("OK Sent to "+targetUsername);
     }
     private void handleQuit(Command c){
         send("OK Bye!");
