@@ -62,6 +62,8 @@ public class ClientHandler implements Runnable,Recipient{
                         case "MSG": handleMsg(cmd); break;
                         case "HISTORY": handleHistory(cmd); break;
                         case "USERS": handleUsers(cmd); break;
+                        case "JOIN": handleJoin(cmd); break;
+                        case "ROOMS": handleRooms(cmd); break;
                         case "QUIT":
                             handleQuit(cmd);
                             return;
@@ -190,10 +192,44 @@ public class ClientHandler implements Runnable,Recipient{
         }
         send(result);
     }
+    private void handleJoin(Command c) throws SQLException {
+        String roomName=c.getArg(0).toLowerCase();
+        if(!roomName.matches("[a-z0-9-]{2,30}")){
+            send("ERROR Room name must be 2-30 letters, digits or -");
+            return;
+        }
+        if(currentRoom.getName().equals(roomName)){
+            send("ERROR You are already in "+roomName);
+            return;
+        }
+        String oldRoomName=currentRoom.getName();
+        Room newRoom=rooms.findOrCreate(roomName);
+        this.currentRoom=newRoom;
 
+        chat.broadcastToRoom(oldRoomName,"INFO "+user.getUsername()+" left "+oldRoomName,user.getUsername());
+        send("OK You are now in "+roomName);
+
+        List<Message> history=messages.findLastInRoom(newRoom.getId(),20);
+        for(Message m:history){
+            send("MSG "+m.format());
+        }
+        chat.broadcastToRoom(roomName,"INFO "+user.getUsername()+" joined "+roomName,user.getUsername());
+    }
+    private void handleRooms(Command c) throws SQLException {
+        List<Room> allRooms=rooms.findAll();
+        String result="OK Rooms: ";
+        for(int i=0;i<allRooms.size();i++){
+            result+=allRooms.get(i).getName();
+            if(i<allRooms.size()-1){
+                result+=", ";
+            }
+        }
+        send(result);
+    }
     private void handleQuit(Command c){
         send("OK Bye!");
     }
+
 
     private void logout(){
         if (user!=null){
